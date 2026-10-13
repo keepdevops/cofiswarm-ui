@@ -23,6 +23,10 @@ RUN npm run build
 FROM nginx:1.27-alpine
 
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+# The entrypoint hook re-renders default.conf from this template with host.docker.internal
+# pinned to IPv4 (see deploy/40-pin-host-ipv4.sh).
+COPY deploy/nginx.conf /etc/nginx/cofiswarm/default.conf.in
+COPY --chmod=755 deploy/40-pin-host-ipv4.sh /docker-entrypoint.d/40-pin-host-ipv4.sh
 COPY --from=build /app/build /usr/share/nginx/html
 
 RUN chown -R nginx:nginx /usr/share/nginx/html && \
