@@ -7,8 +7,9 @@ export const RAM_OS_GB       = 9;   // measured: ~7.2 GB wired + ~2.5 GB coord/p
 export const RAM_BLOCK_RATIO = 0.92; // >92% total → high risk
 export const RAM_WARN_RATIO  = 0.78; // >78% total → medium risk
 // Derived fallback constants for callers that need absolute GB values
-export const RAM_BLOCK_GB = RAM_TOTAL_GB * RAM_BLOCK_RATIO; // ~33 GB at 36 GB total
-export const RAM_WARN_GB  = RAM_TOTAL_GB * RAM_WARN_RATIO;  // ~28 GB at 36 GB total
+// Rounded to 0.1 GB: they are shown in the UI (36 × 0.78 is 28.080000000000002 in floats).
+export const RAM_BLOCK_GB = Math.round(RAM_TOTAL_GB * RAM_BLOCK_RATIO * 10) / 10; // 33.1 GB
+export const RAM_WARN_GB  = Math.round(RAM_TOTAL_GB * RAM_WARN_RATIO * 10) / 10;  // 28.1 GB
 
 export function getRiskBand(totalRamGb, ramTotalGb = RAM_TOTAL_GB) {
   const blockGb = ramTotalGb * RAM_BLOCK_RATIO;

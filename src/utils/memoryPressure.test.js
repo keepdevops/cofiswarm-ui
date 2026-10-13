@@ -1,5 +1,6 @@
 import {
   estimateDeployedRamGb,
+  countModelServers,
   assessMemoryPressure,
   maxKvUsage,
   resolveRamGb,
@@ -29,6 +30,21 @@ describe('estimateDeployedRamGb', () => {
     const flat = estimateDeployedRamGb(agents(6), 'flat');
     const pipe = estimateDeployedRamGb(agents(6), 'pipeline');
     expect(pipe).toBeGreaterThan(flat);
+  });
+});
+
+describe('countModelServers', () => {
+  it('counts agents sharing a port once', () => {
+    const roster = [
+      { name: 'architect', port: 8086 }, { name: 'debugger', port: 8086 },
+      { name: 'programmer', port: 8086 }, { name: 'scout', port: 8083 },
+    ];
+    expect(countModelServers(roster)).toBe(2);
+  });
+
+  it('does not inflate the estimate for agents on a shared server', () => {
+    const shared = Array.from({ length: 6 }, (_, i) => ({ name: `a${i}`, port: 8086 }));
+    expect(estimateDeployedRamGb(shared, 'flat')).toBeCloseTo(estimateDeployedRamGb(agents(1), 'flat'), 5);
   });
 });
 

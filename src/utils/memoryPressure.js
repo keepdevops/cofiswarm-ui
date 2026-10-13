@@ -9,14 +9,21 @@ import {
 } from '../components/SwarmConfig.risk';
 import { getModeMemoryWeight } from './modeManifest';
 
-// Per deployed agent beyond the baseline pair (architect + programmer).
+// Per deployed model server beyond the baseline pair. Agents that share a server (same
+// port) share one model process, so they are counted once — counting agents double-counted.
 const RAM_PER_EXTRA_AGENT_GB = 0.75;
 const BASELINE_AGENT_COUNT = 2;
 const KV_USAGE_WARN = 0.85;
 
-/** Heuristic unified-memory estimate from live roster + orchestration mode. */
+/** Distinct model servers behind the roster (by port; an agent without one counts alone). */
+export function countModelServers(activeAgents) {
+  if (!Array.isArray(activeAgents)) return 0;
+  return new Set(activeAgents.map(a => (a?.port ? `port:${a.port}` : `name:${a?.name}`))).size;
+}
+
+/** Heuristic unified-memory estimate — only used when /api/memory has no host snapshot. */
 export function estimateDeployedRamGb(activeAgents, activeMode) {
-  const count = Array.isArray(activeAgents) ? activeAgents.length : 0;
+  const count = countModelServers(activeAgents);
   const extra = Math.max(0, count - BASELINE_AGENT_COUNT);
   const modeWeight = getModeMemoryWeight(activeMode);
   const modeOverhead = (modeWeight - 1) * 1.5;
