@@ -86,7 +86,10 @@
     "js-yaml": ">=4.1.2",
     "ws": ">=7.5.11",
     "@babel/core": ">=7.29.1",
-    "launch-editor": ">=2.14.1"
+    "launch-editor": ">=2.14.1",
+    "@svgr/plugin-svgo": {
+      "svgo": "^2.8.4"
+    }
   },
   "browserslist": {
     "production": [
