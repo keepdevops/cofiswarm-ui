@@ -42,7 +42,7 @@ export default function BrewlateLayout({
     onDeployed?.();
   }, [setDeployed, onDeployed]);
 
-  const { status, statusMsg, logTail, agentStatuses, deploy, reset } = useDeploy({ onDeployed: handleDeployedInternal });
+  const { status, statusMsg, logTail, agentStatuses, deploy, shutdown, reset } = useDeploy({ onDeployed: handleDeployedInternal });
 
   const brewConfig = useBrewConfig({ online, activeAgents, hostMemory, activeMode });
   const { roles, setRoles, models, roleModels, editingAgent, setEditingAgent, loadError, setLoadRetries, invalidateModelsCache } = brewConfig;
@@ -77,7 +77,7 @@ export default function BrewlateLayout({
 
       <BrewlateLayoutBody
         brewConfig={brewConfig} status={status} statusMsg={statusMsg} logTail={logTail}
-        agentStatuses={agentStatuses} deploy={deploy} reset={reset}
+        agentStatuses={agentStatuses} deploy={deploy} shutdown={shutdown} reset={reset}
         showMonitor={showMonitor} setShowMonitor={setShowMonitor}
         showAgentsPopout={showAgentsPopout} setShowAgentsPopout={setShowAgentsPopout}
         setLeftPopout={setLeftPopout} online={online} activeAgents={activeAgents}

@@ -10,7 +10,7 @@ export default function BrewConfigPanel({
   editingAgent, setEditingAgent, loadError, loadRetries, setLoadRetries, invalidateModelsCache,
   riskEstimate, serverLayout, profileFit, canDeploy, agentCount, rosterPct, configLines,
   handleEngineChange, toggleRole, setModel, selectAllRoles, clearAllRoles, applyProfile, applySlotLayout,
-  status, statusMsg, logTail, agentStatuses, deploy, reset,
+  status, statusMsg, logTail, agentStatuses, deploy, shutdown, reset,
   showAgentsPopout, setShowAgentsPopout, setLeftPopout,
   online, activeAgents, kvReadings, kvFetchFailed, excludedBreaker,
   cacheStatus, onClearCache, responses, agentErrors, lastMeta,
@@ -52,14 +52,24 @@ export default function BrewConfigPanel({
 
         <div className="brew-left-footer">
           <DeployProgress status={status} statusMsg={statusMsg} logTail={logTail} />
-          <button
-            type="button"
-            className="brew-launch-btn"
-            onClick={() => deploy({ roles, selected, roleModels, models, engine, riskEstimate, layout: serverLayout })}
-            disabled={!canDeploy || status === 'deploying'}
-          >
-            {status === 'deploying' ? 'Launching…' : 'LAUNCH AGENT SWARM'}
-          </button>
+          <div className="brew-launch-row">
+            <button
+              type="button"
+              className="brew-launch-btn"
+              onClick={() => deploy({ roles, selected, roleModels, models, engine, riskEstimate, layout: serverLayout })}
+              disabled={!canDeploy || status === 'deploying'}
+            >
+              {status === 'deploying' ? 'Working…' : 'START'}
+            </button>
+            <button
+              type="button"
+              className="brew-launch-btn brew-launch-btn--stop"
+              onClick={() => shutdown()}
+              disabled={status === 'deploying'}
+            >
+              SHUTDOWN
+            </button>
+          </div>
         </div>
       </div>
     </div>

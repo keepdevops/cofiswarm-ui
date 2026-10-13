@@ -1878,6 +1878,12 @@ body[data-layout="brewlate"] {
   border-top: 1px solid var(--brew-border-subtle);
 }
 
+.brew-launch-row {
+  display: flex;
+  gap: 0.6rem;
+}
+.brew-launch-row .brew-launch-btn { width: auto; flex: 1; }
+
 .brew-launch-btn {
   flex-shrink: 0;
   width: 100%;
@@ -1897,6 +1903,11 @@ body[data-layout="brewlate"] {
 
 .brew-launch-btn:hover:not(:disabled) { background: var(--brew-btn-hover); }
 .brew-launch-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+.brew-launch-btn--stop {
+  background: #4a2a28;
+  box-shadow: 0 2px 12px rgba(80, 30, 30, 0.35);
+}
+.brew-launch-btn--stop:hover:not(:disabled) { background: #6a3030; }
 
 .brew-deploy-status {
   font-size: 0.7rem;

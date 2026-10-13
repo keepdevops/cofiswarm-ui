@@ -22,7 +22,8 @@ describe('Brewlatte launch (Brew button)', () => {
     expect(brew).toMatch(/brew-launch-btn/);
     expect(brew).toMatch(/deploy\(\{ roles, selected, roleModels, models, engine, riskEstimate, layout: serverLayout \}\)/);
     expect(brew).toMatch(/canDeploy\s*= selected\.size > 0/);
-    expect(brew).toMatch(/status === 'deploying' \? 'Launching…' : 'LAUNCH AGENT SWARM'/);
+    expect(brew).toMatch(/status === 'deploying' \? 'Working…' : 'START'/);
+    expect(brew).toMatch(/SHUTDOWN/);
     expect(brew).toMatch(/disabled=\{!canDeploy \|\| status === 'deploying'\}/);
   });
 

@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { runDeploy } from './SwarmConfig.deploy.launch';
+import { shutdownSwarm } from '../api/swarmApi';
 
 // useDeploy — encapsulates the launch flow's local state machine.
 // status transitions: idle → deploying → idle | error.
@@ -27,5 +28,21 @@ export function useDeploy({ onDeployed }) {
     pollRef, stopPolling, onDeployed,
   });
 
-  return { status, statusMsg, logTail, agentStatuses, deploy, reset };
+  const shutdown = async () => {
+    stopPolling();
+    setStatus('deploying');
+    setStatusMsg('Stopping inference servers and releasing unified memory…');
+    try {
+      const data = await shutdownSwarm();
+      const n = Array.isArray(data.stopped) ? data.stopped.length : 0;
+      setStatus('idle');
+      setStatusMsg(`Stopped ${n} server(s). PIDs and Metal/RAM working set released.`);
+      setAgentStatuses(new Map());
+    } catch (e) {
+      setStatus('error');
+      setStatusMsg(e.message);
+    }
+  };
+
+  return { status, statusMsg, logTail, agentStatuses, deploy, shutdown, reset };
 }

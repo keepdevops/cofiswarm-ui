@@ -31,6 +31,7 @@ jest.mock('../components/SwarmConfig.deploy', () => ({
     statusMsg: '',
     agentStatuses: new Map(),
     deploy: jest.fn(),
+    shutdown: jest.fn(),
     reset: jest.fn(),
   }),
 }));

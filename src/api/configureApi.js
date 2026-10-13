@@ -48,6 +48,16 @@ export async function configureSwarm(agents) {
 }
 
 /** Poll per-port launch progress while a configure is running. */
+export async function shutdownSwarm() {
+  const response = await fetch(`${API_BASE}/configure/shutdown`, { method: 'POST' });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || `Shutdown failed: ${response.status}`);
+  }
+  invalidateModelsCache();
+  return data;
+}
+
 export async function fetchConfigureStatus() {
   try {
     const res = await fetch(`${API_BASE}/configure/status`);

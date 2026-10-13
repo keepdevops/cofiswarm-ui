@@ -1,9 +1,10 @@
 import { renderHook, act } from '@testing-library/react';
 import { useDeploy } from './SwarmConfig.deploy';
-import { configureSwarm, fetchLogs, fetchConfigureStatus } from '../api/swarmApi';
+import { configureSwarm, shutdownSwarm, fetchLogs, fetchConfigureStatus } from '../api/swarmApi';
 
 jest.mock('../api/swarmApi', () => ({
   configureSwarm: jest.fn(),
+  shutdownSwarm: jest.fn(),
   fetchLogs: jest.fn(),
   fetchConfigureStatus: jest.fn(),
 }));
@@ -37,6 +38,7 @@ describe('useDeploy (Brew / LAUNCH SWARM)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     configureSwarm.mockResolvedValue({ ok: true });
+    shutdownSwarm.mockResolvedValue({ ok: true, stopped: [8085, 8086] });
     fetchConfigureStatus.mockResolvedValue({ active: false, ports: {} });
     fetchLogs.mockResolvedValue({ logs: [] });
   });
@@ -102,6 +104,14 @@ describe('useDeploy (Brew / LAUNCH SWARM)', () => {
 
     expect(result.current.status).toBe('error');
     expect(result.current.statusMsg).toBe('proxy offline');
+  });
+
+  it('shutdown calls shutdownSwarm and reports stopped ports', async () => {
+    const { result } = renderHook(() => useDeploy({ onDeployed: jest.fn() }));
+    await act(async () => { await result.current.shutdown(); });
+    expect(shutdownSwarm).toHaveBeenCalledTimes(1);
+    expect(result.current.status).toBe('idle');
+    expect(result.current.statusMsg).toMatch(/Stopped 2/);
   });
 
   it('reset clears deploying state', async () => {

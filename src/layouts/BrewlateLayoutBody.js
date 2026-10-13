@@ -3,7 +3,7 @@ import BrewConfigPanel from './BrewConfigPanel';
 import BrewRightPanel from './BrewRightPanel';
 
 export default function BrewlateLayoutBody({
-  brewConfig, status, statusMsg, logTail, agentStatuses, deploy, reset,
+  brewConfig, status, statusMsg, logTail, agentStatuses, deploy, shutdown, reset,
   showMonitor, setShowMonitor, showAgentsPopout, setShowAgentsPopout,
   setLeftPopout, online, activeAgents, kvReadings, kvFetchFailed,
   excludedBreaker, cacheStatus, onClearCache, responses, agentErrors,
@@ -23,7 +23,7 @@ export default function BrewlateLayoutBody({
         <BrewConfigPanel
           {...brewConfig}
           status={status} statusMsg={statusMsg} logTail={logTail} agentStatuses={agentStatuses}
-          deploy={deploy} reset={reset}
+          deploy={deploy} shutdown={shutdown} reset={reset}
           showAgentsPopout={showAgentsPopout} setShowAgentsPopout={setShowAgentsPopout}
           setLeftPopout={setLeftPopout}
           online={online} activeAgents={activeAgents} kvReadings={kvReadings}
