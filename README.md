@@ -5,13 +5,10 @@ Cofiswarm component: `ui`.
 - Layout: [REPO-STANDARD-LAYOUT](https://github.com/keepdevops/cofiswarm-docs/blob/main/REPO-STANDARD-LAYOUT.md)
 - Migration: [MIGRATION-SPRINTS](https://github.com/keepdevops/cofiswarm-docs/blob/main/MIGRATION-SPRINTS.md)
 
-## FHS paths
+## Paths
 
-| Path | Purpose |
-|------|---------|
-| `/etc/cofiswarm/ui/` | config |
-| `/var/lib/cofiswarm/ui/` | state |
-| `/var/log/cofiswarm/ui/` | logs |
+Reads no config, state or log paths of its own. Tests use the XDG-shaped
+sandbox under `test/standalone/` (`config/`, `share/`, `state/`).
 
 ## Test
 
