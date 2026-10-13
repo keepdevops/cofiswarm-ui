@@ -24,7 +24,11 @@ export function useSubmitHandlers({
       }
       const entry = getModeManifestEntry(activeMode);
       const freeGb = hostMemory?.ok && Number.isFinite(hostMemory.free_gb) ? hostMemory.free_gb : null;
-      if (freeGb !== null && freeGb < (entry?.memoryWeight ?? 2) * 4) {
+      const totalGb = hostMemory?.ok && Number.isFinite(hostMemory.total_gb) ? hostMemory.total_gb : null;
+      // Same pool as host free (unified memory). Do not add a separate VRAM budget
+      // on top of free_gb — weight/9 of installed RAM is the mode's share.
+      const needGb = totalGb != null ? (entry?.memoryWeight ?? 2) / 9 * totalGb : (entry?.memoryWeight ?? 2) * 4;
+      if (freeGb !== null && freeGb < needGb) {
         onMemoryPressureWarning?.({
           warnings: [`${activeMode}: only ${freeGb.toFixed(1)} GB free — elevated pressure during multi-agent run`],
         });

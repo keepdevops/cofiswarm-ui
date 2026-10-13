@@ -547,6 +547,18 @@ describe('computeRiskEstimate — live RAM baseline', () => {
     expect(busy.totalRamGb).toBeGreaterThan(clean.totalRamGb); // busy host projects higher
   });
 
+  it('subtracts deployed KV with weights so Metal/VRAM is not added on top of live RAM', () => {
+    const deployed = [{ name: 'old', model: '/m/llama-7b.gguf', engine: 'llama', context: 8192 }];
+    const e = computeRiskEstimate(
+      roles, selected, roleModels, MODELS, { ok: true, total_gb: 36, used_gb: 20 }, null, deployed);
+    expect(e.deployedWeightGb).toBeCloseTo(4, 1);
+    expect(e.deployedKvGb).toBeGreaterThan(0);
+    // Old path: baseline = max(9, 20 - 4) = 16, then + new KV again (VRAM+RAM).
+    // One pool: baseline = max(9, 20 - weights - kv) < 16.
+    expect(e.baselineGb).toBeCloseTo(Math.max(9, 20 - e.deployedWorkingSetGb), 5);
+    expect(e.baselineGb).toBeLessThan(16);
+  });
+
   it('subtracts the currently-deployed swarm weight so a re-deploy is not double-counted', () => {
     const deployed = [{ name: 'old', model: '/m/codestral-22b.gguf', engine: 'llama' }]; // ~14 GB
     const e = computeRiskEstimate(

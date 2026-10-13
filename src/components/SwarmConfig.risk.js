@@ -50,8 +50,13 @@ export function computeRiskEstimate(roles, selected, roleModels, models, hostMem
   const { groups: deployedGroups } = buildRiskGroups(
     deployedAgents || [], new Set((deployedAgents || []).map(a => a?.name)), deployedRoleModels, models);
   const deployedWeightGb = modelWeightRam(deployedGroups, models);
+  // KV lives in the same allocation as the model process (unified memory on
+  // Apple Silicon; device memory on CUDA). Subtract it with the weights so
+  // live host used + projected KV is not counted twice as "RAM + VRAM".
+  const deployedKvGb = scoreGroups(deployedGroups, models).reduce((s, g) => s + g.kvGb, 0);
+  const deployedWorkingSetGb = deployedWeightGb + deployedKvGb;
   const baselineGb = liveUsedGb != null
-    ? Math.max(RAM_OS_GB, liveUsedGb - deployedWeightGb)
+    ? Math.max(RAM_OS_GB, liveUsedGb - deployedWorkingSetGb)
     : RAM_OS_GB;
 
   const ramSource      = liveUsedGb != null ? 'live' : 'estimate';
@@ -74,7 +79,8 @@ export function computeRiskEstimate(roles, selected, roleModels, models, hostMem
   return {
     groups: computed.sort((a, b) => b.kvGb - a.kvGb),
     readyAgents, totalScore: totalRamGb, totalRamGb, ramTotalGb, totalKvGb,
-    modelWeightRamGb, mlxModelRamGb, modeOverheadGb, baselineGb, deployedWeightGb, activeMode,
+    modelWeightRamGb, mlxModelRamGb, modeOverheadGb, baselineGb, deployedWeightGb, deployedKvGb,
+    deployedWorkingSetGb, activeMode,
     liveUsedGb, liveTotalGb, ramSource, liveRamHigh,
     band, blockedGroups, warnGroups,
   };

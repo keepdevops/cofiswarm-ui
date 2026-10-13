@@ -1,5 +1,5 @@
 import React from 'react';
-import { RAM_TOTAL_GB, RAM_WARN_GB } from '../components/SwarmConfig.risk';
+import { RAM_TOTAL_GB, RAM_WARN_RATIO } from '../components/SwarmConfig.risk';
 
 function colorFor(bandId) {
   if (bandId === 'high') return 'var(--kv-crit, #ff4136)';
@@ -14,7 +14,7 @@ export default function MemoryPressureBadge({ pressure }) {
   const { bandId, estimatedRamGb, band, ramSource } = pressure;
   const ramKind = ramSource === 'host' ? 'System RAM' : 'RAM estimate';
   const title = [
-    `${ramKind} ~${estimatedRamGb.toFixed(1)}GB / ${RAM_TOTAL_GB}GB`,
+    `${ramKind} ~${estimatedRamGb.toFixed(1)}GB / ${(pressure.ramTotalGb ?? RAM_TOTAL_GB).toFixed(0)}GB unified`,
     band?.hint,
     ...(pressure.actions || []),
   ].filter(Boolean).join(' · ');
@@ -27,7 +27,7 @@ export default function MemoryPressureBadge({ pressure }) {
       aria-live="polite"
     >
       RAM {band?.label ?? bandId.toUpperCase()} ~{estimatedRamGb.toFixed(0)}GB
-      {bandId !== 'low' && ` (warn ${RAM_WARN_GB}GB)`}
+      {bandId !== 'low' && ` (warn ${((pressure.ramTotalGb ?? RAM_TOTAL_GB) * RAM_WARN_RATIO).toFixed(0)}GB)`}
     </span>
   );
 }
