@@ -41,7 +41,7 @@ export default function HelpModalReferenceDocs() {
       <div className="help-section">
         <h3>Launch</h3>
         <code className="help-code">cd ~/cofiswarm/repos/cofiswarm-deploy && make up</code>
-        <p>Starts dispatch (:8010), mode plugins, configure (:8017), RAG (:8019), and the UI on :8026. API calls use same-origin <code>/api</code> through nginx → dispatch. Configure llama agents from the UI (CONFIGURE → LAUNCH SWARM) when <code>MATRIX_LLAMA_SERVER</code> is set. MLX agents use <code>mlx_lm.server</code> processes started by configure, like llama.cpp agents.</p>
+        <p>Starts dispatch (:8010), mode plugins, configure (:8017), RAG (:8019), and the UI on :8026. API calls use same-origin <code>/api</code> through nginx → dispatch. CONFIGURE → START / SHUTDOWN talk to configure (:8017): START spawns llama/MLX with catalog <code>server.parallel</code> and context; SHUTDOWN frees those catalog ports. Set <code>MATRIX_LLAMA_SERVER</code> in .env.</p>
       </div>
 
       <div className="help-section">

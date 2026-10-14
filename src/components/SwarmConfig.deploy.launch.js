@@ -62,7 +62,12 @@ export async function runDeploy({
       if (!model) return null;
       const modelMeta = models.find(m => m.path === model);
       const backend = modelMeta?.backend || r.backend || r.engine;
-      return backend ? { ...r, model, backend } : { ...r, model };
+      const parallel = Number.isInteger(r.parallel) && r.parallel > 0
+        ? r.parallel
+        : layout.find(s => (s.agents || []).includes(r.name))?.parallel;
+      const agent = backend ? { ...r, model, backend } : { ...r, model };
+      if (Number.isInteger(parallel) && parallel > 0) agent.parallel = parallel;
+      return agent;
     })
     .filter(Boolean);
 

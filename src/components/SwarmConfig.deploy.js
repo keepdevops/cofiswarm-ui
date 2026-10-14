@@ -31,7 +31,7 @@ export function useDeploy({ onDeployed }) {
   const shutdown = async () => {
     stopPolling();
     setStatus('deploying');
-    setStatusMsg('Stopping inference servers and releasing unified memory…');
+    setStatusMsg('Stopping catalog inference servers and releasing unified memory…');
     try {
       const data = await shutdownSwarm();
       const n = Array.isArray(data.stopped) ? data.stopped.length : 0;

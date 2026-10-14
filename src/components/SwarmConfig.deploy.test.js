@@ -90,8 +90,25 @@ describe('useDeploy (Brew / LAUNCH SWARM)', () => {
     expect(configureSwarm).toHaveBeenCalledTimes(1);
     const agents = configureSwarm.mock.calls[0][0];
     expect(agents.map(a => a.name).sort()).toEqual(['architect', 'programmer']);
+    expect(agents.every(a => a.parallel === 2)).toBe(true);
     expect(onDeployed).toHaveBeenCalledTimes(1);
     expect(result.current.status).toBe('idle');
+  });
+
+  it('keeps a typed slots override over the catalog layout parallel', async () => {
+    const { result } = renderHook(() => useDeploy({ onDeployed: jest.fn() }));
+    await act(async () => {
+      await result.current.deploy({
+        ...baseArgs(),
+        roles: [
+          { name: 'architect', backend: 'llama', engine: 'llama', parallel: 3 },
+          { name: 'programmer', backend: 'llama', engine: 'llama' },
+        ],
+      });
+    });
+    const agents = configureSwarm.mock.calls[0][0];
+    expect(agents.find(a => a.name === 'architect').parallel).toBe(3);
+    expect(agents.find(a => a.name === 'programmer').parallel).toBe(2);
   });
 
   it('sets error status when configureSwarm fails', async () => {

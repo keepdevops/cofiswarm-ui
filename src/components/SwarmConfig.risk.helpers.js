@@ -25,10 +25,12 @@ export function buildRiskGroups(roles, selected, roleModels, models) {
     const key         = `${agentEngine}:${modelPath}:${role.server_group || ''}`;
     const roleContext = Number(role.context) > 0 ? Number(role.context) : 2048;
     const slots       = Number(modelMeta?.slots);
+    const catalogCtx  = Number(modelMeta?.ctx);
     if (!groups[key]) {
       groups[key] = { key, engine: agentEngine, modelPath,
         modelLabel: shortName(modelPath), agents: [], maxContext: roleContext,
-        slots: Number.isInteger(slots) && slots > 0 ? slots : 0 };
+        slots: Number.isInteger(slots) && slots > 0 ? slots : 0,
+        ctx: Number.isInteger(catalogCtx) && catalogCtx > 0 ? catalogCtx : 0 };
     }
     groups[key].agents.push(role.name);
     groups[key].maxContext = Math.max(groups[key].maxContext, roleContext);
@@ -41,7 +43,10 @@ export function scoreGroups(groups, models) {
   return Object.values(groups).map(g => {
     const parallel    = g.slots || g.agents.length;
     const perAgentCtx = g.maxContext;
-    const rawCtx      = perAgentCtx * parallel;
+    // Catalog -c is the KV pool (ctx_per_slot × parallel, capped). Agent
+    // `context` is per-request; multiplying the largest one by slots (foreman
+    // 2048 × 5) overstated llama8b as 10240 and blocked START.
+    const rawCtx      = g.ctx > 0 ? g.ctx : perAgentCtx * parallel;
     const modelSizeB  = parseModelSizeBillions(g.modelPath);
     const kvRate      = kvGbPer1kTokens(modelSizeB, g.engine);
     const kvGb        = (rawCtx / 1024) * kvRate;

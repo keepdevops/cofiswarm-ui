@@ -8,7 +8,7 @@ export default function HelpModalReference() {
         <h3>Inference Engines</h3>
         <dl>
           <dt>LLAMA</dt>
-          <dd>llama-server (C++ from llama.cpp). Loads <code>.gguf</code> files. Uses <code>--parallel N</code> so same-model agents run in parallel in one process. CLEAR KV works. Best for many agents on the same model.</dd>
+          <dd>llama-server (C++ from llama.cpp). Loads <code>.gguf</code> files. CONFIGURE → START uses the catalog <code>server.parallel</code> / context (same flags as host-inference) unless you type a slots override. SHUTDOWN stops those catalog ports. CLEAR KV works.</dd>
           <dt>MLX (mlx-lm)</dt>
           <dd>Apple Silicon native (Metal). Uses <code>mlx_lm.server</code>; loads model <strong>directories</strong> (not single files). Often faster per-token on M1/M2/M3. Requests queue per server. CLEAR KV restarts servers.</dd>
           <dt>vLLM</dt>

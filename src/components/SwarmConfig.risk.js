@@ -47,9 +47,14 @@ export function computeRiskEstimate(roles, selected, roleModels, models, hostMem
   // of the currently-deployed swarm (a re-deploy tears it down first) so it isn't
   // double-counted with this config's weights below. Fall back to RAM_OS_GB.
   const deployedRoleModels = {};
-  (deployedAgents || []).forEach(a => { if (a?.model) deployedRoleModels[a.name] = a.model; });
+  (deployedAgents || []).forEach(a => {
+    const model = a?.model || roleModels[a?.name];
+    if (a?.name && model) deployedRoleModels[a.name] = model;
+  });
+  const roleByName = Object.fromEntries((roles || []).map(r => [r.name, r]));
+  const deployedRoles = (deployedAgents || []).map(a => roleByName[a?.name] || a);
   const { groups: deployedGroups } = buildRiskGroups(
-    deployedAgents || [], new Set((deployedAgents || []).map(a => a?.name)), deployedRoleModels, models);
+    deployedRoles, new Set(deployedRoles.map(a => a?.name).filter(Boolean)), deployedRoleModels, models);
   const deployedWeightGb = modelWeightRam(deployedGroups, models);
   // KV lives in the same allocation as the model process (unified memory on
   // Apple Silicon; device memory on CUDA). Subtract it with the weights so

@@ -270,6 +270,36 @@ describe('computeRiskEstimate — groups', () => {
     expect(e.groups).toHaveLength(2);
   });
 
+  it('uses catalog ctx for KV, not the largest agent context times slots', () => {
+    const models = [{
+      path: '/m/Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf',
+      backend: 'llama', slots: 5, ctx: 5120, size_bytes: 5e9,
+    }];
+    const roles = [
+      makeRole('foreman', 2048),
+      makeRole('database', 1024),
+      makeRole('frontend', 1024),
+      makeRole('synthesis', 1024),
+      makeRole('tester', 1024),
+    ];
+    const selected = new Set(roles.map(r => r.name));
+    const roleModels = Object.fromEntries(roles.map(r => [r.name, models[0].path]));
+    const e = computeRiskEstimate(roles, selected, roleModels, models);
+    expect(e.groups[0].effectiveCtx).toBe(5120);
+    expect(e.groups[0].parallel).toBe(5);
+  });
+
+  it('subtracts live swarm weights when deployed agents omit model paths', () => {
+    const roles = [makeRole('arch', 1024), makeRole('prog', 1024)];
+    const selected = new Set(['arch', 'prog']);
+    const roleModels = { arch: '/m/llama-7b.gguf', prog: '/m/llama-7b.gguf' };
+    const deployed = [{ name: 'arch' }, { name: 'prog' }];
+    const host = { ok: true, demand_gb: 24, total_gb: 36, demand_complete: true };
+    const e = computeRiskEstimate(roles, selected, roleModels, MODELS, host, null, deployed);
+    expect(e.band.id).not.toBe('high');
+    expect(e.blockedGroups).toHaveLength(0);
+  });
+
   it('groups sorted by kvGb descending', () => {
     const roles = [makeRole('small', 512), makeRole('big', 8192)];
     const selected = new Set(['small', 'big']);
