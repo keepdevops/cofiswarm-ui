@@ -151,8 +151,7 @@ describe('computeLayout', () => {
     };
     const layout = computeLayout(roles, selected, roleModels, ALL_MODELS);
     expect(layout).toHaveLength(2);
-    const ports = layout.map(l => l.port);
-    expect(new Set(ports).size).toBe(2);
+    expect(layout.map(l => l.agents)).toEqual(expect.arrayContaining([['architect'], ['programmer']]));
   });
 
   it('sets engine from model metadata', () => {
@@ -169,18 +168,26 @@ describe('computeLayout', () => {
     expect(layout[0].engine).toBe('llama');
   });
 
-  it('port numbers start at 8080 and increment', () => {
+  it('uses each agent\'s configured port and groups agents that share one', () => {
+    const ported = [
+      { ...roles[0], port: 9101 }, { ...roles[1], port: 9101 }, { ...roles[2], port: 9055 },
+    ];
     const selected = new Set(['architect', 'programmer', 'reviewer']);
     const roleModels = {
       architect: '/models/llama-7b.gguf',
-      programmer: '/models/codestral-22b.gguf',
+      programmer: '/models/llama-7b.gguf',
       reviewer: '/models/llama-13b.gguf',
     };
-    const layout = computeLayout(roles, selected, roleModels, ALL_MODELS);
-    const ports = layout.map(l => l.port).sort((a, b) => a - b);
-    expect(ports[0]).toBe(8080);
-    expect(ports[1]).toBe(8081);
-    expect(ports[2]).toBe(8082);
+    const layout = computeLayout(ported, selected, roleModels, ALL_MODELS);
+    expect(layout.map(l => l.port)).toEqual([9055, 9101]); // configured, sorted — none invented
+    expect(layout.find(l => l.port === 9101).agents).toEqual(['architect', 'programmer']);
+  });
+
+  it('an agent with no configured port is unassigned, not given an invented port', () => {
+    const layout = computeLayout(roles, new Set(['architect']),
+      { architect: '/models/llama-7b.gguf' }, ALL_MODELS);
+    expect(layout).toHaveLength(1);
+    expect(layout[0].port).toBeNull();
   });
 
   it('model label strips path and .gguf', () => {
@@ -377,7 +384,7 @@ describe('computeLayout stress — 100 random configurations', () => {
       }
 
       // All ports must be unique
-      const ports = layout.map(l => l.port);
+      const ports = layout.map(l => l.port).filter(p => p !== null);
       if (new Set(ports).size !== ports.length) {
         failures.push(`run ${i}: duplicate ports ${ports}`);
       }
@@ -389,10 +396,8 @@ describe('computeLayout stress — 100 random configurations', () => {
         failures.push(`run ${i}: agent count mismatch ${totalAgents} vs ${assigned.length}`);
       }
 
-      // Each port must start at >=8080
-      for (const p of ports) {
-        if (p < 8080) failures.push(`run ${i}: port ${p} < 8080`);
-      }
+      // Fixture roles carry no port: every group must be unassigned, never invented
+      for (const p of ports) failures.push(`run ${i}: invented port ${p}`);
     }
     expect(failures).toEqual([]);
   });

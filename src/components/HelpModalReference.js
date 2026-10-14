@@ -12,7 +12,7 @@ export default function HelpModalReference() {
           <dt>MLX (mlx-lm)</dt>
           <dd>Apple Silicon native (Metal). Uses <code>mlx_lm.server</code>; loads model <strong>directories</strong> (not single files). Often faster per-token on M1/M2/M3. Requests queue per server. CLEAR KV restarts servers.</dd>
           <dt>vLLM</dt>
-          <dd>Launches 4 vLLM servers via Docker Model Runner on ports 8080–8083 (Qwen2.5-14B, Llama-3.2-3B, DeepSeek-Coder-V2, Phi-4-mini). Use the <strong>vLLM INFERENCE SERVERS</strong> panel in CONFIGURE to start them and tail logs on failure.</dd>
+          <dd>Runs the vLLM servers your configured agents name — their ports and models come from the swarm config, as shown in the server layout. Needs an NVIDIA GPU (not available on Apple Silicon). The <strong>vLLM INFERENCE SERVERS</strong> panel in CONFIGURE lists them and tails logs on failure.</dd>
           <dt>Mixed Swarms (LLAMA + MLX)</dt>
           <dd>Add an MLX-backend agent to your swarm config to run a hybrid swarm. LLAMA agents run in parallel on their ports; MLX agents serialize on their port. Useful to compare coding output across both inference engines or get Apple Silicon performance for specific roles.</dd>
         </dl>

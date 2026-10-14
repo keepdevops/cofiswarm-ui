@@ -131,9 +131,8 @@ describe('computeLayout — mixed engine grouping', () => {
       d: LLAMA_22B.path, e: MLX_8B.path,
     };
     const layout = computeLayout(roles, selected, roleModels, ALL_MODELS);
-    const ports = layout.map(l => l.port);
-    expect(new Set(ports).size).toBe(ports.length);
-    ports.forEach(p => expect(p).toBeGreaterThanOrEqual(8080));
+    expect(layout).toHaveLength(5); // five engine/model combinations → five servers
+    layout.forEach(l => expect(l.port).toBeNull()); // fixture roles configure no ports
   });
 });
 
@@ -326,7 +325,7 @@ describe('computeLayout stress — 200 random mixed-engine configs', () => {
         continue;
       }
 
-      const ports = layout.map(l => l.port);
+      const ports = layout.map(l => l.port).filter(p => p !== null);
       if (new Set(ports).size !== ports.length) {
         failures.push(`run ${i}: duplicate ports ${ports}`);
       }
@@ -335,8 +334,8 @@ describe('computeLayout stress — 200 random mixed-engine configs', () => {
         if (!['llama', 'mlx', 'vllm'].includes(entry.engine)) {
           failures.push(`run ${i}: unexpected engine "${entry.engine}"`);
         }
-        if (entry.port < 8080) {
-          failures.push(`run ${i}: port ${entry.port} < 8080`);
+        if (entry.port !== null) {
+          failures.push(`run ${i}: invented port ${entry.port}`);
         }
         if (entry.parallel !== entry.agents.length) {
           failures.push(`run ${i}: parallel mismatch`);

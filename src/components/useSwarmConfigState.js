@@ -12,13 +12,6 @@ import { computeLayout } from './SwarmConfig.layoutHelpers';
 import { computeRiskEstimate } from './SwarmConfig.risk';
 import { useSwarmConfigActions } from './useSwarmConfigActions';
 
-const VLLM_PRESTARTED_PORTS = [
-  { port: 8080, model: 'Qwen2.5-14B' },
-  { port: 8081, model: 'Llama-3.2-3B' },
-  { port: 8082, model: 'DeepSeek-Coder-V2' },
-  { port: 8083, model: 'Phi-4-mini' },
-];
-
 /** Swarm configure panel state, effects, and derived layout/risk. */
 export function useSwarmConfigState({ reset }) {
   const [roles, setRoles] = useState([]);
@@ -75,11 +68,6 @@ export function useSwarmConfigState({ reset }) {
     () => computeLayout(roles, selected, roleModels, models),
     [roles, selected, roleModels, models],
   );
-  if (engine === 'vllm') {
-    layout = VLLM_PRESTARTED_PORTS.map(({ port, model }) =>
-      layout.find(s => s.port === port) || { port, model, agents: [], parallel: 0, engine: 'vllm' }
-    );
-  }
 
   const canDeploy = selected.size > 0 && Array.from(selected).some(n => roleModels[n]);
 

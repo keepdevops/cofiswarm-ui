@@ -8,13 +8,6 @@ import { computeLayout } from '../components/SwarmConfig.layoutHelpers';
 import { computeRiskEstimate, RAM_WARN_GB } from '../components/SwarmConfig.risk';
 import { useBrewRoleHandlers } from './useBrewRoleHandlers';
 
-const VLLM_PRESTARTED = [
-  { port: 8080, model: 'Qwen2.5-14B' },
-  { port: 8081, model: 'Llama-3.2-3B' },
-  { port: 8082, model: 'DeepSeek-Coder-V2' },
-  { port: 8083, model: 'Phi-4-mini' },
-];
-
 function buildConfigLines(layout, selected) {
   const lines = ['swarm: {', `  agents: ${selected.size},`];
   layout.slice(0, 6).forEach(s => {
@@ -92,11 +85,6 @@ export function useBrewConfig({ online, activeAgents, hostMemory, activeMode }) 
     () => computeLayout(roles, selected, roleModels, models),
     [roles, selected, roleModels, models],
   );
-  if (engine === 'vllm') {
-    serverLayout = VLLM_PRESTARTED.map(({ port, model }) =>
-      serverLayout.find(s => s.port === port) || { port, model, agents: [], parallel: 0, engine: 'vllm' }
-    );
-  }
 
   const canDeploy  = selected.size > 0 && Array.from(selected).some(n => roleModels[n]);
   const agentCount = selected.size;

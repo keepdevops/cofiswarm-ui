@@ -25,9 +25,11 @@ export default function ServerLayoutPreview({
       />
 
       <div className="swarm-layout">
-        {layout.map(s => (
-          <div key={s.port} className="swarm-layout-row">
-            <span className="layout-port">:{s.port}</span>
+        {layout.map((s, i) => (
+          <div key={s.port ?? `unassigned-${i}`} className="swarm-layout-row">
+            <span className="layout-port" title={s.port ? undefined : 'No port configured for these agents'}>
+              {s.port ? `:${s.port}` : 'no port'}
+            </span>
             <span className={`layout-parallel layout-engine-${s.engine}`}>
               {s.engine === 'mlx' ? '[mlx]'
               : s.engine === 'vllm' ? '[vllm]'
@@ -44,7 +46,7 @@ export default function ServerLayoutPreview({
         )}
       </div>
 
-      {engine === 'vllm' && <VllmPanel />}
+      {engine === 'vllm' && <VllmPanel servers={layout} />}
 
       <ModeRosterPanel />
       <PresetsPanel />

@@ -23,7 +23,7 @@ export default function SwarmAgentSelectorEngine({
                 onClick={() => !isDisabled && onEngineChange(e.id)}
                 title={
                   isAppleSiliconDisabled ? `${e.label} requires NVIDIA GPU (not available on Apple Silicon)`
-                  : count === 0 ? `No ${e.label} models found in /Users/Shared/llama/models/`
+                  : count === 0 ? `No ${e.label} models found in the model directory (MATRIX_MODEL_DIR)`
                   : `${count} model${count !== 1 ? 's' : ''} available`
                 }
               >

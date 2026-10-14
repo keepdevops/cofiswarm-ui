@@ -239,22 +239,10 @@ describe('BrewConfigEngineProfile — static wiring', () => {
 // ── useBrewConfig — vLLM layout path ─────────────────────────────────────────
 
 describe('useBrewConfig — vLLM layout path', () => {
-  it('uses VLLM_PRESTARTED fixed port layout when engine is vllm', () => {
-    expect(brewConfigSrc).toMatch(/engine === 'vllm'/);
-    expect(brewConfigSrc).toMatch(/VLLM_PRESTARTED/);
-  });
-
-  it('VLLM_PRESTARTED has 4 fixed ports (8080–8083)', () => {
-    expect(brewConfigSrc).toMatch(/port: 8080/);
-    expect(brewConfigSrc).toMatch(/port: 8081/);
-    expect(brewConfigSrc).toMatch(/port: 8082/);
-    expect(brewConfigSrc).toMatch(/port: 8083/);
-  });
-
-  it('vLLM layout falls back to VLLM_PRESTARTED entry when no computed slot', () => {
-    // serverLayout.find(s => s.port === port) || { port, model, agents: [], parallel: 0, engine: 'vllm' }
-    expect(brewConfigSrc).toMatch(/engine: 'vllm'/);
-    expect(brewConfigSrc).toMatch(/agents: \[\]/);
+  it('vLLM uses the computed layout — no fixed VLLM_PRESTARTED ports or models', () => {
+    // The fixed 8080–8083 list replaced the real layout and put Phi-4-mini on the MLX port.
+    expect(brewConfigSrc).not.toMatch(/VLLM_PRESTARTED/);
+    expect(brewConfigSrc).not.toMatch(/port: 80\d\d/);
   });
 
   it('handleEngineChange to vllm clears selection and roleModels', () => {

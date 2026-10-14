@@ -6,10 +6,14 @@ export function parseModelSizeBillions(modelPath) {
   return m ? Number(m[1]) : null;
 }
 
+/**
+ * Group the selected agents into the servers configure will run. Ports are the agents'
+ * configured ports — what deploy sends to configure and then polls — never numbers invented
+ * here (an invented sequence made deploy poll ports nothing listened on). An agent with no
+ * configured port is grouped as unassigned (port null), since configure rejects it.
+ */
 export function computeLayout(roles, selected, roleModels, models) {
-  const keyToPort = {};
-  let nextPort = 8080;
-  const groups = {};
+  const groups = new Map();
 
   for (const role of roles) {
     if (!selected.has(role.name)) continue;
@@ -17,22 +21,17 @@ export function computeLayout(roles, selected, roleModels, models) {
     if (!model) continue;
     const modelMeta = models.find(m => m.path === model);
     const agentEngine = modelMeta?.backend || role.backend || role.engine || 'llama';
-    const key = `${agentEngine}:${model}:${role.server_group || ''}`;
-    if (!keyToPort[key]) keyToPort[key] = nextPort++;
-    const port = keyToPort[key];
-    if (!groups[port]) {
-      groups[port] = { model: shortName(model), agents: [], engine: agentEngine };
+    const port = Number.isInteger(role.port) && role.port > 0 ? role.port : null;
+    const key = port ?? `unassigned:${agentEngine}:${model}`;
+    if (!groups.has(key)) {
+      groups.set(key, { port, model: shortName(model), agents: [], engine: agentEngine });
     }
-    groups[port].agents.push(role.name);
+    groups.get(key).agents.push(role.name);
   }
 
-  return Object.entries(groups).map(([port, g]) => ({
-    port: Number(port),
-    model: g.model,
-    agents: g.agents,
-    parallel: g.agents.length,
-    engine: g.engine,
-  }));
+  return [...groups.values()]
+    .sort((a, b) => (a.port ?? Infinity) - (b.port ?? Infinity))
+    .map(g => ({ ...g, parallel: g.agents.length }));
 }
 
 export function getProfileRoles(profileId, allRoles, roleContextMap = {}, profileThresholds = {}) {

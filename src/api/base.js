@@ -32,7 +32,7 @@ function normalizeMlxApiBase() {
 export const MLX_API_BASE = normalizeMlxApiBase();
 
 /**
- * RAG ingest API — proxied via UI nginx /rag/* → rag :8001.
+ * RAG ingest API — proxied via UI nginx /rag/* → rag :8019.
  * Override with REACT_APP_RAG_INGEST_BASE.
  */
 export const RAG_INGEST_BASE = (process.env.REACT_APP_RAG_INGEST_BASE

@@ -2,16 +2,18 @@ import React, { useState } from 'react';
 import Button from './Button';
 import { startVllmServers, fetchLogs } from '../api/swarmApi';
 
-const VLLM_PORTS = [8080, 8081, 8082, 8083];
-
-export default function VllmPanel() {
+/** vLLM servers panel. `servers` is the current layout (port + model per server) — the
+ * ports and models shown and probed come from configuration, not from this file. */
+export default function VllmPanel({ servers = [] }) {
+  const ports = servers.map(s => s.port);
+  const models = servers.map(s => (s.model || '').split('/').pop()).filter(Boolean);
   const [vllmStatus, setVllmStatus] = useState('idle');
   const [vllmMsg, setVllmMsg] = useState('');
   const [logTail, setLogTail] = useState(null);
 
   const handleStart = async () => {
     setVllmStatus('starting');
-    setVllmMsg('Launching 4 vLLM servers via Docker Model Runner...');
+    setVllmMsg(`Launching ${ports.length} vLLM server${ports.length === 1 ? '' : 's'}...`);
     setLogTail(null);
     try {
       await startVllmServers();
@@ -20,7 +22,7 @@ export default function VllmPanel() {
     } catch (e) {
       setVllmStatus('error');
       setVllmMsg(e.message);
-      fetchLogs(VLLM_PORTS)
+      fetchLogs(ports)
         .then(({ logs }) => setLogTail(logs))
         .catch(() => setLogTail([]));
     }
@@ -31,11 +33,9 @@ export default function VllmPanel() {
       <div className="vllm-panel-title">vLLM INFERENCE SERVERS</div>
 
       <div className="vllm-mem-preview">
-        Ports: 8080 · 8081 · 8082 · 8083
+        {ports.length ? `Ports: ${ports.join(' · ')}` : 'No vLLM servers in the current layout'}
         <br />
-        <span className="vllm-mem-detail">
-          Qwen2.5-14B · Llama-3.2-3B · DeepSeek-Coder-V2 · Phi-4-mini
-        </span>
+        <span className="vllm-mem-detail">{models.join(' · ')}</span>
       </div>
 
       {vllmStatus === 'starting' && (
@@ -43,7 +43,7 @@ export default function VllmPanel() {
       )}
       {vllmStatus === 'ready' && (
         <div className="vllm-status-ready">
-          SERVERS READY — 8080 8081 8082 8083
+          SERVERS READY — {ports.join(' ')}
         </div>
       )}
       {vllmStatus === 'error' && (

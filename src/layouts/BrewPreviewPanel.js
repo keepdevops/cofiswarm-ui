@@ -16,9 +16,9 @@ export default function BrewPreviewPanel({ rosterPct, serverLayout, configLines,
           {serverLayout.length === 0 && (
             <div style={{ fontSize: '0.68rem', color: 'var(--brew-text-dim)' }}>Select agents to see layout</div>
           )}
-          {serverLayout.map(s => (
-            <div key={s.port} className="brew-layout-row">
-              <span className="brew-layout-port">:{s.port}</span>
+          {serverLayout.map((s, i) => (
+            <div key={s.port ?? `unassigned-${i}`} className="brew-layout-row">
+              <span className="brew-layout-port">{s.port ? `:${s.port}` : 'no port'}</span>
               <span className="brew-layout-para">
                 {s.engine === 'mlx' ? '[mlx]' : s.engine === 'vllm' ? '[vllm]' : `×${s.parallel}`}
               </span>
@@ -37,7 +37,7 @@ export default function BrewPreviewPanel({ rosterPct, serverLayout, configLines,
       </div>
       {engine === 'vllm' && (
         <div className="brew-preview-vllm">
-          <VllmPanel />
+          <VllmPanel servers={serverLayout} />
         </div>
       )}
       <div className="brew-preview-roster">

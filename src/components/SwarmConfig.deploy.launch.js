@@ -3,7 +3,8 @@ import { RAM_WARN_GB } from './SwarmConfig.risk';
 
 export function buildPortAgentMap(layout) {
   const map = new Map();
-  for (const server of layout) map.set(server.port, server.agents || []);
+  // Only servers with a configured port can be polled; unassigned groups are configure errors.
+  for (const server of layout) if (server.port) map.set(server.port, server.agents || []);
   return map;
 }
 

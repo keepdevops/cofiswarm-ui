@@ -1,8 +1,5 @@
 import { API_BASE } from './base';
 
-/** Default vLLM ports — keep in sync with VllmPanel. */
-export const VLLM_METRIC_PORTS = [8080, 8081, 8082, 8083];
-
 /** Timeout slightly over the script's internal 600s health-check window */
 const VLLM_START_TIMEOUT_MS = 620_000;
 
