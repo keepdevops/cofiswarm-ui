@@ -52,7 +52,7 @@ export default function BrewConfigAgentsSection({
 
       <div className="brew-section-body" style={{ flex: '1 1 0', overflowY: 'auto', padding: '0.75rem' }}>
         <BrewSlotsPerServer
-          roles={roles} selected={selected} roleModels={roleModels} setRoles={setRoles}
+          roles={roles} selected={selected} roleModels={roleModels} models={models} setRoles={setRoles}
         />
         <div className="brew-agent-cards">
           {roles.map(role => {

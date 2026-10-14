@@ -3,12 +3,17 @@ import { modelShortName } from './BrewAgentCard';
 
 /**
  * Per-server --parallel override. Each distinct model among the selected agents
- * gets a number input; leaving it blank = auto (one slot per agent). The value
- * is written onto the matching roles as `parallel`, which the deploy body sends
- * verbatim ({...role}) and the proxy honours per model group. Capping slots
- * below the agent count shrinks KV memory (extra agents queue on shared slots).
+ * gets a number input. Blank means the catalog slot count (server.parallel) when
+ * the model has one, otherwise one slot per agent. A typed value is written onto
+ * the matching roles as `parallel`. Capping slots below the agent count shrinks
+ * KV memory (extra agents queue on shared slots).
  */
-export default function BrewSlotsPerServer({ roles, selected, roleModels, setRoles }) {
+export function defaultSlots(models, model, agentCount) {
+  const slots = Number((models || []).find(m => m.path === model)?.slots);
+  return Number.isInteger(slots) && slots > 0 ? slots : agentCount;
+}
+
+export default function BrewSlotsPerServer({ roles, selected, roleModels, models, setRoles }) {
   const groups = useMemo(() => {
     const m = {};
     for (const r of roles) {
@@ -33,16 +38,17 @@ export default function BrewSlotsPerServer({ roles, selected, roleModels, setRol
       <div className="brew-profile-label">Slots / server (parallel)</div>
       {groups.map(([model, rs]) => {
         const cur = rs.find(r => r.parallel)?.parallel;
+        const slots = defaultSlots(models, model, rs.length);
         return (
           <div key={model} className="brew-slots-row">
             <span className="brew-slots-model" title={model}>{modelShortName(model)}</span>
             <input
               type="number" min={1} max={64}
               className="brew-slots-input"
-              placeholder={String(rs.length)}
+              placeholder={String(slots)}
               value={cur ?? ''}
               onChange={e => setParallel(model, e.target.value)}
-              title={`Concurrent slots for this model. Blank = ${rs.length} (one per agent).`}
+              title={`Concurrent slots for this model. Blank = ${slots} (catalog slots, or one per agent).`}
             />
             <span className="brew-slots-hint">/ {rs.length} agent{rs.length === 1 ? '' : 's'}</span>
           </div>
