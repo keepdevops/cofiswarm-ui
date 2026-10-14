@@ -140,7 +140,6 @@ describe('invalidateModelsCache', () => {
     const models = [{ path: '/m/x', name: 'X', backend: 'llama' }];
     mockFetchImpl = (url) => {
       if (url.includes('/api/models')) { callCount++; return Promise.resolve(mockOk(models)); }
-      if (url.includes('models.json')) return Promise.resolve(mockOk([]));
       return Promise.resolve(mockOk({}));
     };
 

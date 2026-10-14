@@ -6,10 +6,8 @@ export { invalidateModelsCache };
 export { fetchHostMemory, fetchKvPressure, clearKvCache, checkHealth, setCacheConfig, checkRagHealth } from './configApi.health';
 
 /**
- * Fetch available model files from the models directory.
- * Merges live proxy results with /models.json static list so that known
- * models appear even when the proxy scanner can't verify them.
- * Falls back entirely to /models.json when the proxy is unreachable.
+ * Fetch the models the deployment serves (dispatch /api/models, from the rendered models
+ * catalog). There is no static fallback: a hardcoded list would show models this host lacks.
  */
 export async function fetchModels() {
   const now = Date.now();
@@ -18,46 +16,29 @@ export async function fetchModels() {
   }
 
   return coalesce('models', async () => {
-    let liveModels = null;
-    try {
-      const response = await fetch(`${API_BASE}/models`);
-      if (response.ok) liveModels = await response.json();
-    } catch {
-      // proxy not running — fall through to static fallback
+    const response = await fetch(`${API_BASE}/models`);
+    if (!response.ok) {
+      const msg = `Failed to fetch models: /models answered ${response.status}`;
+      console.error(msg);
+      throw new Error(msg);
     }
-
-    const staticRes = await fetch('/models.json');
-    const staticModels = staticRes.ok ? await staticRes.json() : [];
-
-    if (!liveModels) {
-      if (!staticModels.length) {
-        throw new Error('Failed to fetch models (proxy and static fallback both unavailable)');
-      }
-      setModelsCache(staticModels);
-      return staticModels;
-    }
-
-    const livePaths = new Set(liveModels.map(m => m.path));
-    const merged = [...liveModels];
-    for (const m of staticModels) {
-      if (!livePaths.has(m.path)) merged.push(m);
-    }
-    setModelsCache(merged);
-    return merged;
+    const models = await response.json();
+    setModelsCache(models);
+    return models;
   });
 }
 
 /**
  * Fetch base swarm role definitions from swarm-config.json.
- * Falls back to /swarm-config.json (public static) when the proxy is unreachable.
+ * Falls back to /swarm-config.json (nginx serves the rendered copy) when dispatch is unreachable.
  */
 export async function fetchSwarmConfig() {
   return coalesce('swarm-config', async () => {
     try {
       const response = await fetch(`${API_BASE}/swarm-config`);
       if (response.ok) return response.json();
-    } catch {
-      // proxy not running — fall through to static fallback
+    } catch (err) {
+      console.error('fetchSwarmConfig: dispatch unreachable, using the served /swarm-config.json:', err);
     }
     const fallback = await fetch('/swarm-config.json');
     if (!fallback.ok) throw new Error('Failed to fetch swarm config (proxy and static fallback both unavailable)');
