@@ -24,9 +24,11 @@ export function buildRiskGroups(roles, selected, roleModels, models) {
     const agentEngine = modelMeta?.backend || role.backend || role.engine || 'llama';
     const key         = `${agentEngine}:${modelPath}:${role.server_group || ''}`;
     const roleContext = Number(role.context) > 0 ? Number(role.context) : 2048;
+    const slots       = Number(modelMeta?.slots);
     if (!groups[key]) {
       groups[key] = { key, engine: agentEngine, modelPath,
-        modelLabel: shortName(modelPath), agents: [], maxContext: roleContext };
+        modelLabel: shortName(modelPath), agents: [], maxContext: roleContext,
+        slots: Number.isInteger(slots) && slots > 0 ? slots : 0 };
     }
     groups[key].agents.push(role.name);
     groups[key].maxContext = Math.max(groups[key].maxContext, roleContext);
@@ -37,7 +39,7 @@ export function buildRiskGroups(roles, selected, roleModels, models) {
 /** Score each group (KV GB, warnings, riskLevel). */
 export function scoreGroups(groups, models) {
   return Object.values(groups).map(g => {
-    const parallel    = g.agents.length;
+    const parallel    = g.slots || g.agents.length;
     const perAgentCtx = g.maxContext;
     const rawCtx      = perAgentCtx * parallel;
     const modelSizeB  = parseModelSizeBillions(g.modelPath);

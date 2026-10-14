@@ -24,14 +24,18 @@ export function computeLayout(roles, selected, roleModels, models) {
     const port = Number.isInteger(role.port) && role.port > 0 ? role.port : null;
     const key = port ?? `unassigned:${agentEngine}:${model}`;
     if (!groups.has(key)) {
-      groups.set(key, { port, model: shortName(model), agents: [], engine: agentEngine });
+      const slots = Number(modelMeta?.slots);
+      groups.set(key, {
+        port, model: shortName(model), agents: [], engine: agentEngine,
+        slots: Number.isInteger(slots) && slots > 0 ? slots : 0,
+      });
     }
     groups.get(key).agents.push(role.name);
   }
 
   return [...groups.values()]
     .sort((a, b) => (a.port ?? Infinity) - (b.port ?? Infinity))
-    .map(g => ({ ...g, parallel: g.agents.length }));
+    .map(g => ({ ...g, parallel: g.slots || g.agents.length }));
 }
 
 export function getProfileRoles(profileId, allRoles, roleContextMap = {}, profileThresholds = {}) {

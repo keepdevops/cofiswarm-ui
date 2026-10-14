@@ -143,6 +143,18 @@ describe('computeLayout', () => {
     expect(layout[0].parallel).toBe(2);
   });
 
+  it('uses the catalog slot count instead of the agent count', () => {
+    const selected = new Set(['architect', 'programmer']);
+    const roleModels = {
+      architect: '/models/llama-7b.gguf',
+      programmer: '/models/llama-7b.gguf',
+    };
+    const models = ALL_MODELS.map(m => m.path === '/models/llama-7b.gguf' ? { ...m, slots: 5 } : m);
+    const layout = computeLayout(roles, selected, roleModels, models);
+    expect(layout[0].agents).toHaveLength(2);
+    expect(layout[0].parallel).toBe(5);
+  });
+
   it('splits agents on different models to different ports', () => {
     const selected = new Set(['architect', 'programmer']);
     const roleModels = {
