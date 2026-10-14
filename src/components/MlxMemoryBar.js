@@ -1,3 +1,4 @@
+import { hostHeadroomGb } from '../utils/hostMemory';
 import React, { useEffect, useRef, useState } from 'react';
 import { fetchMlxPressure, fetchHostMemory } from '../api/configApi.health';
 
@@ -20,10 +21,11 @@ export default function MlxMemoryBar({ online }) {
         // Fallback: /api/memory is served by every coordinator build.
         const host = await fetchHostMemory();
         if (host?.ok && host.total_gb > 0) {
+          const headroom = Math.max(0, hostHeadroomGb(host) ?? 0);
           um = {
             total_gb: host.total_gb,
-            free_gb: host.free_gb,
-            pressure_pct: Math.round((1 - host.free_gb / host.total_gb) * 100),
+            free_gb: Math.round(headroom * 10) / 10,
+            pressure_pct: Math.min(100, Math.round((1 - headroom / host.total_gb) * 100)),
           };
         }
       }

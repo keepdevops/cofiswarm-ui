@@ -12,7 +12,7 @@ export default function MemoryPressureBadge({ pressure }) {
   if (!pressure || pressure.bandId === 'low') return null;
 
   const { bandId, estimatedRamGb, band, ramSource } = pressure;
-  const ramKind = ramSource === 'host' ? 'System RAM' : 'RAM estimate';
+  const ramKind = ramSource === 'host' ? 'Memory demand (RAM+swap+models)' : 'RAM estimate';
   const title = [
     `${ramKind} ~${estimatedRamGb.toFixed(1)}GB / ${(pressure.ramTotalGb ?? RAM_TOTAL_GB).toFixed(0)}GB unified`,
     band?.hint,

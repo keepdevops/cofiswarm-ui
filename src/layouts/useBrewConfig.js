@@ -1,3 +1,4 @@
+import { hostDemandGb } from '../utils/hostMemory';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import {
   fetchSwarmConfig, fetchModels, fetchAgents, invalidateModelsCache,
@@ -65,7 +66,7 @@ export function useBrewConfig({ online, activeAgents, hostMemory, activeMode }) 
         liveAgents.forEach(a => { if (a.model) preselected[a.name] = a.model; });
         setRoleModels(preselected);
         const mem = hostMemoryRef.current;
-        const liveUsedGb = mem?.ok && Number.isFinite(mem.used_gb) ? mem.used_gb : null;
+        const liveUsedGb = hostDemandGb(mem);
         const defaultProfile = liveUsedGb !== null && liveUsedGb > RAM_WARN_GB
           ? PROFILE_SAFE : (liveAgents.length > 0 ? PROFILE_CUSTOM : PROFILE_SAFE);
         setActiveProfile(defaultProfile);

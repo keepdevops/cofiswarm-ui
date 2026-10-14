@@ -1,3 +1,4 @@
+import { hostDemandGb } from '../utils/hostMemory';
 import { getModeMemoryWeight } from '../utils/modeManifest';
 import { buildRiskGroups, scoreGroups, mlxModelRam, modelWeightRam } from './SwarmConfig.risk.helpers';
 
@@ -36,7 +37,7 @@ export function computeRiskEstimate(roles, selected, roleModels, models, hostMem
   const mlxModelRamGb    = mlxModelRam(groups, models); // kept for return value / UI breakdown
   const totalKvGb        = computed.reduce((sum, g) => sum + g.kvGb, 0);
 
-  const liveUsedGb  = hostMemory?.ok && Number.isFinite(hostMemory.used_gb)  ? hostMemory.used_gb  : null;
+  const liveUsedGb  = hostDemandGb(hostMemory); // demand (RAM+swap+models), not OS used
   const liveTotalGb = hostMemory?.ok && Number.isFinite(hostMemory.total_gb) ? hostMemory.total_gb : null;
   const ramTotalGb  = liveTotalGb ?? RAM_TOTAL_GB;
 

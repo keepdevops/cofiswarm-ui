@@ -1,3 +1,4 @@
+import { hostDemandGb } from './hostMemory';
 import {
   RAM_MODEL_GB,
   RAM_OS_GB,
@@ -41,8 +42,8 @@ export function maxKvUsage(kvReadings) {
 
 /** RAM GB for banding — prefers live host snapshot when available. */
 export function resolveRamGb({ activeAgents, activeMode, hostMemory }) {
-  if (hostMemory?.ok && Number.isFinite(hostMemory.used_gb))
-    return { ramGb: hostMemory.used_gb, ramSource: 'host' };
+  const demand = hostDemandGb(hostMemory);
+  if (demand !== null) return { ramGb: demand, ramSource: 'host' };
   return {
     ramGb: estimateDeployedRamGb(activeAgents, activeMode),
     ramSource: 'estimate',
@@ -61,7 +62,7 @@ export function assessMemoryPressure({ activeAgents = [], activeMode, kvReadings
   const kvMax = maxKvUsage(kvReadings);
   const modeWeight = getModeMemoryWeight(activeMode);
   const heavyMode = modeWeight >= 2;
-  const ramLabel = ramSource === 'host' ? 'System RAM' : 'RAM estimate';
+  const ramLabel = ramSource === 'host' ? 'Memory demand (RAM+swap+models)' : 'RAM estimate';
 
   const warnings = [];
   const actions = [];
